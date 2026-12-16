@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environnement virtuel
+.venv/
+
+# Secrets et configuration locale
+.env
+
+# Airflow (fichiers générés en local)
+logs/
+airflow.db
+airflow-webserver.pid
+
+# Éditeurs / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
