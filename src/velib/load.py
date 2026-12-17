@@ -3,12 +3,14 @@ from pathlib import Path
 
 from psycopg.types.json import Jsonb
 
-SCHEMA_FILE = Path(__file__).parent / "sql" / "schema.sql"
+SQL_DIR = Path(__file__).parent / "sql"
+SCHEMA_FILES = ["schema.sql", "mart.sql"]  # l'ordre compte : mart lit raw et core
 
 
 def apply_schema(conn):
     """Apply the schema to the database."""
-    conn.execute(SCHEMA_FILE.read_text(encoding="utf-8"))
+    for name in SCHEMA_FILES:
+        conn.execute((SQL_DIR / name).read_text(encoding="utf-8"))
 
 
 def load_station_status(conn, rows: list[dict]) -> int:
