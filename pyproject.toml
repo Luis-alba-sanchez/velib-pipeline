@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "velib-pipeline"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["psycopg[binary]>=3.3"]
+dependencies = ["psycopg[binary]>=3.3", "requests>=2.32"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8", "testcontainers[postgres]>=4.15"]
@@ -17,7 +17,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-markers = ["integration: needs Docker (disposable PostgreSQL)"]
+markers = [
+    "integration: needs Docker (disposable PostgreSQL)",
+    "dags: needs Apache Airflow (Linux only)",
+]
 
 [tool.ruff]
 line-length = 100

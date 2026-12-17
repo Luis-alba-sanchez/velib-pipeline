@@ -1,12 +1,14 @@
 from datetime import datetime
+from pathlib import Path
 
 from psycopg.types.json import Jsonb
+
+SCHEMA_FILE = Path(__file__).parent / "sql" / "schema.sql"
 
 
 def apply_schema(conn):
     """Apply the schema to the database."""
-    with open("src/velib/sql/schema.sql") as f:
-        conn.execute(f.read())
+    conn.execute(SCHEMA_FILE.read_text(encoding="utf-8"))
 
 
 def load_station_status(conn, rows: list[dict]) -> int:
