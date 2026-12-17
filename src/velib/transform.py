@@ -40,3 +40,18 @@ def _parse_one_status(station: dict) -> dict:
 def parse_station_status(payload: dict) -> list[dict]:
     """Une ligne par station à partir du JSON complet de station_status."""
     return [_parse_one_status(station) for station in payload["data"]["stations"]]
+
+
+def parse_station_information(payload: dict) -> list[dict]:
+    """Une ligne par station à partir du JSON complet de station_information."""
+    return [
+        {
+            "station_id": station["station_id"],
+            "station_code": station["stationCode"],
+            "name": station["name"],
+            "lat": station["lat"],
+            "lon": station["lon"],
+            "capacity": station["capacity"],
+        }
+        for station in payload["data"]["stations"]
+    ]

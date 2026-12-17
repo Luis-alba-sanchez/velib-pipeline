@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from velib.transform import fill_rate, parse_station_status
+from velib.transform import fill_rate, parse_station_information, parse_station_status
 
 
 def test_fill_rate_is_bikes_divided_by_capacity():
@@ -50,3 +50,16 @@ def test_parse_station_status_keeps_station_id_and_converts_flags(station_status
     assert row["is_installed"] is True
     assert row["is_renting"] is True
     assert row["is_returning"] is True
+
+
+def test_parse_station_information_extracts_reference_data(station_information_payload):
+    row = _row_for(parse_station_information(station_information_payload), "40001")
+
+    assert row == {
+        "station_id": 19179944124,
+        "station_code": "40001",
+        "name": "Hôpital Mondor",
+        "lat": 48.798922410229,
+        "lon": 2.4537451531298,
+        "capacity": 28,
+    }
