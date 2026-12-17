@@ -1,4 +1,5 @@
 from velib.transform import fill_rate, parse_station_status
+from datetime import UTC, datetime
 
 
 def test_fill_rate_is_bikes_divided_by_capacity():
@@ -33,3 +34,18 @@ def test_parse_station_status_missing_bike_type_counts_as_zero(station_status_pa
 
     assert row["mechanical_available"] == 3
     assert row["ebike_available"] == 0
+
+
+def test_parse_station_status_converts_last_reported_to_utc_datetime(station_status_payload):
+    row = _row_for(parse_station_status(station_status_payload), "16107")
+
+    assert row["last_reported"] == datetime(2026, 12, 17, 15, 30, 11, tzinfo=UTC)
+
+
+def test_parse_station_status_keeps_station_id_and_converts_flags(station_status_payload):
+    row = _row_for(parse_station_status(station_status_payload), "40001")
+
+    assert row["station_id"] == 19179944124
+    assert row["is_installed"] is True
+    assert row["is_renting"] is True
+    assert row["is_returning"] is True

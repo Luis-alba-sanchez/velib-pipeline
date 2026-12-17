@@ -1,3 +1,6 @@
+from datetime import UTC, datetime
+
+
 def fill_rate(bikes_available: int, capacity: int) -> float | None:
     """Part de la capacité occupée par des vélos (0 à 1), ou None si la capacité est nulle."""
     if capacity == 0:
@@ -24,6 +27,11 @@ def parse_station_status(payload: dict) -> list[dict]:
                 "ebike_available": types.get("ebike", 0),
                 "bikes_available": station.get("num_bikes_available", 0),
                 "docks_available": station.get("num_docks_available", 0),
+                "last_reported": datetime.fromtimestamp(station["last_reported"], tz=UTC),
+                "station_id": station["station_id"],
+                "is_installed": bool(station["is_installed"]),
+                "is_renting": bool(station["is_renting"]),
+                "is_returning": bool(station["is_returning"]),
             }
         )
     return rows
