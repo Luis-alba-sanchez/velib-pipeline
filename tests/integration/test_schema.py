@@ -16,7 +16,7 @@ def _tables(conn) -> set[str]:
 def test_apply_schema_creates_raw_and_core_tables(pg_conn):
     apply_schema(pg_conn)
 
-    assert _tables(pg_conn) == {"raw.api_payload", "core.station_status"}
+    assert _tables(pg_conn) == {"raw.api_payload", "core.station_status", "core.station"}
 
 
 def test_apply_schema_can_run_twice(pg_conn):

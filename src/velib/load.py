@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from psycopg.types.json import Jsonb
 
 
@@ -61,3 +63,66 @@ def save_raw_payload(conn, feed: str, payload: dict) -> bool:
             (feed, payload["lastUpdatedOther"], Jsonb(payload)),
         )
         return cur.rowcount > 0
+
+
+def upsert_stations(conn, rows: list[dict], valid_from: datetime) -> int:
+    """Upsert station rows into the database.
+
+    Returns the number of rows inserted or updated.
+    """
+    changed_count = 0
+    with conn.cursor() as cur:
+        for row in rows:
+            cur.execute(
+                """
+                SELECT station_id, name, lat, lon, capacity, valid_from
+                FROM core.station
+                WHERE station_code = %s AND valid_to IS NULL
+                FOR UPDATE
+                """,
+                (row["station_code"],),
+            )
+            current = cur.fetchone()
+            values = (
+                row["station_id"],
+                row["name"],
+                row["lat"],
+                row["lon"],
+                row["capacity"],
+            )
+
+            if current is not None and current[:5] == values:
+                continue
+
+            if current is not None and current[5] == valid_from:
+                cur.execute(
+                    """
+                    UPDATE core.station
+                    SET station_id = %s, name = %s, lat = %s, lon = %s, capacity = %s
+                    WHERE station_code = %s AND valid_from = %s
+                    """,
+                    (*values, row["station_code"], valid_from),
+                )
+            else:
+                if current is not None:
+                    cur.execute(
+                        """
+                        UPDATE core.station
+                        SET valid_to = %s
+                        WHERE station_code = %s AND valid_from = %s
+                        """,
+                        (valid_from, row["station_code"], current[5]),
+                    )
+                cur.execute(
+                    """
+                    INSERT INTO core.station (
+                        station_code, station_id, name, lat, lon, capacity,
+                        valid_from, valid_to
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, NULL)
+                    """,
+                    (row["station_code"], *values, valid_from),
+                )
+            changed_count += 1
+
+    return changed_count

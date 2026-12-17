@@ -22,3 +22,18 @@ CREATE TABLE IF NOT EXISTS core.station_status (
     last_reported timestamptz NOT NULL,
     PRIMARY KEY (station_code, last_reported)
 );
+
+CREATE TABLE IF NOT EXISTS core.station (
+    station_code  text             NOT NULL,
+    station_id    bigint           NOT NULL,
+    name          text             NOT NULL,
+    lat           double precision NOT NULL,
+    lon           double precision NOT NULL,
+    capacity      integer          NOT NULL,
+    valid_from    timestamptz      NOT NULL,
+    valid_to      timestamptz,
+    PRIMARY KEY (station_code, valid_from)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS station_one_current_version
+    ON core.station (station_code) WHERE valid_to IS NULL;
