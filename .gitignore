@@ -23,3 +23,6 @@ airflow-webserver.pid
 .idea/
 Thumbs.db
 .DS_Store
+
+# Data files
+data/
